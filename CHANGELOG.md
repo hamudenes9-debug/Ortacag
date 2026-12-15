@@ -20,4 +20,4 @@ npm install
 npm run dev
 ```
 
-Üretim derlemesi için `npm run build` komutunu kullanın. `ortacag-v1.0.0-web.zip` dosyası, derlenmiş statik web sürümünü içerir.
+Üretim derlemesi için `npm run build` komutunu kullanın. Derlenmiş statik sürüm `dist/` klasöründe oluşturulur. GitHub, kaynak kodunun ZIP ve tar.gz arşivlerini otomatik olarak ekler.
