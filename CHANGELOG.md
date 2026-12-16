@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## v1.2.0 — 3D modeller ve Android APK
+
+- Google Drive’daki kuzey şatosu, altı ev/kule modeli ve yabani çim oyuna eklendi.
+- 109 silah modeli, envanterde arama ve kategori filtresiyle seçilebilir.
+- Kılıç ve yay görünümleri cihazda kaydedilir; oyun dengesi değişmez.
+- Modeller ve dokular tek HTML dosyasına gömüldü; oyun çevrimdışı çalışır.
+
 ## v1.1.0 — Android APK
 
 - Tek HTML oyunu Android WebView içinde çalıştıran APK kabuğu eklendi.

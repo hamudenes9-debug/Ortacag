@@ -8,3 +8,4 @@ android/local.properties
 android/**/build/
 android/app/src/main/assets/index.html
 *.apk
+google_drive/
