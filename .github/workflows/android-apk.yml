@@ -54,14 +54,3 @@ jobs:
           path: Ortacag-v1.1.0-debug.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Publish APK release
-        uses: softprops/action-gh-release@v2
-        with:
-          token: ${{ github.token }}
-          tag_name: v1.1.0
-          name: Ortaçağ v1.1.0 — Android APK
-          body_path: android/RELEASE_NOTES.md
-          files: Ortacag-v1.1.0-debug.apk
-          fail_on_unmatched_files: true
-          overwrite_files: true
-          make_latest: true

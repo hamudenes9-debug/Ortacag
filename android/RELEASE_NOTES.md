@@ -7,6 +7,6 @@
 
 ## Kurulum
 
-`Ortacag-v1.1.0-debug.apk` dosyasını indirip Android cihazında aç. Gerekirse ayarlardan “Bilinmeyen uygulamaları yükle” iznini ver.
+[Android APK artifactlerini aç](https://github.com/hamudenes9-debug/Ortacag/actions/workflows/android-apk.yml), en son başarılı çalıştırmanın **Ortacag-v1.1.0-debug** artifactini indir ve ZIP içindeki `Ortacag-v1.1.0-debug.apk` dosyasını Android cihazında aç. Gerekirse ayarlardan “Bilinmeyen uygulamaları yükle” iznini ver.
 
 Bu APK test ve doğrudan kurulum için debug imzalıdır; Google Play yayımlama anahtarı içermez.

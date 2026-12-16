@@ -15,7 +15,7 @@ APK çıktısı: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## GitHub Actions
 
-`Android APK` iş akışı, mevcut branch’e gönderilen değişikliklerde APK üretir, **Ortacag-v1.1.0-debug** adlı artifact olarak yükler ve aynı dosyayı GitHub Releases’e ekler.
+`Android APK` iş akışı, mevcut branch’e gönderilen değişikliklerde APK üretir ve **Ortacag-v1.1.0-debug** adlı indirilebilir artifact olarak yükler. GitHub, artifacti ZIP içinde sunar; içinden APK dosyasını çıkarabilirsin.
 
 Bu APK, cihazlarda doğrudan kurulum ve test için debug imzalıdır; Google Play yayımlama anahtarı içermez. Android ayarlarında “Bilinmeyen uygulamaları yükle” izni gerekebilir.
 
