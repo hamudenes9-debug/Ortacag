@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## v1.1.0 — Android APK
+
+- Tek HTML oyunu Android WebView içinde çalıştıran APK kabuğu eklendi.
+- Pinch zoom, çift dokunma zoom’u ve Ctrl/Meta zoom kısayolları kapatıldı.
+- Android 7.0+ cihazlar için debug imzalı, doğrudan kurulabilir APK üretimi eklendi.
+- Mobil dokunmatik hareket ve kamera kontrolleri korundu.
+
 ## v1.0.0 — İlk oynanabilir sürüm
 
 - Türkçe, sinematik Yeşil Vadi ana ekranı ve birinci şahıs 3D keşif dünyası.
