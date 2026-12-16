@@ -3,3 +3,8 @@ dist/
 .DS_Store
 *.local
 .arena/
+android/.gradle/
+android/local.properties
+android/**/build/
+android/app/src/main/assets/index.html
+*.apk
