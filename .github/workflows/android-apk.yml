@@ -55,11 +55,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release upload v1.1.0 Ortacag-v1.1.0-debug.apk --clobber
-          else
-            gh release create v1.1.0 Ortacag-v1.1.0-debug.apk --target "$GITHUB_SHA" --title "Ortaçağ v1.1.0 — Android APK" --notes-file android/RELEASE_NOTES.md --latest
-          fi
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ github.token }}
+          tag_name: v1.1.0
+          name: Ortaçağ v1.1.0 — Android APK
+          body_path: android/RELEASE_NOTES.md
+          files: Ortacag-v1.1.0-debug.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: true
