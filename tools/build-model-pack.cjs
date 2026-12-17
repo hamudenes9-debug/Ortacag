@@ -38,12 +38,15 @@ const entries = [];
 for (const [id, file] of [['castle', 'castle.glb'], ['houses', 'houses.glb'], ['grass', 'grass.glb']]) {
   entries.push({id, name: id, kind: id, file: path.join(optimized, file)});
 }
+for (const [id, file, label] of [['rabbit','rabbit.glb','Tavşan'],['dragon','dragon.glb','Ejderha'],['ogre','ogre.glb','Ogre'],['forest','forest.glb','Çam ormanı'],['fawn','fawn.glb','Geyik yavrusu'],['donkey','donkey.glb','Eşek'],['dog','dog.glb','Çoban köpeği']]) {
+  entries.push({id, name: id, label, kind: id === 'forest' ? 'forest' : 'animal', file: path.join(optimized, file)});
+}
 const weaponFiles = fs.readdirSync(weapons).filter(file => file.toLowerCase().endsWith('.glb')).sort((a, b) => a.localeCompare(b, 'en'));
 for (const file of weaponFiles) {
   const name = file.replace(/\.glb$/i, '').trim();
   entries.push({id: `weapon:${slug(name)}`, name, label: display[name] || name, category: category(name), kind: 'weapon', file: path.join(weapons, file)});
 }
-const manifest = {version: 1, defaults: {sword: 'weapon:knight-s-straight-sword', bow: 'weapon:falconer-s-white-bow'}, houses: ['house_home1', 'house_home_cit1', 'house_home_cit_1', 'house_home_cit_2', 'house_ljv2', 'house_tower'], assets: {}};
+const manifest = {version: 2, defaults: {sword: 'weapon:knight-s-straight-sword', bow: 'weapon:falconer-s-white-bow'}, houses: ['house_home1', 'house_home_cit1', 'house_home_cit_1', 'house_home_cit_2', 'house_ljv2', 'house_tower'], forest: ['pine_01','pine_02','pine_03'], animals: ['rabbit','dragon','ogre','fawn','donkey','dog'], assets: {}};
 const chunks = [];
 let offset = 0;
 for (const entry of entries) {

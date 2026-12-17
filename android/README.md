@@ -15,7 +15,7 @@ APK çıktısı: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## GitHub Actions
 
-`Android APK` iş akışı, mevcut branch’e gönderilen değişikliklerde APK üretir ve **Ortacag-v1.2.0-debug** adlı indirilebilir artifact olarak yükler. Aynı APK, [v1.2.0 GitHub Release](https://github.com/hamudenes9-debug/Ortacag/releases/download/v1.2.0/Ortacag-v1.2.0-debug.apk) üzerinden doğrudan indirilebilir. GitHub Actions artifacti ZIP içinde sunulur.
+`Android APK` iş akışı, mevcut branch’e gönderilen değişikliklerde APK üretir ve **Ortacag-v1.3.0-debug** adlı indirilebilir artifact olarak yükler. Aynı APK, [v1.3.0 GitHub Release](https://github.com/hamudenes9-debug/Ortacag/releases/download/v1.3.0/Ortacag-v1.3.0-debug.apk) üzerinden doğrudan indirilebilir. GitHub Actions artifacti ZIP içinde sunulur.
 
 Bu APK, cihazlarda doğrudan kurulum ve test için debug imzalıdır; Google Play yayımlama anahtarı içermez. Android ayarlarında “Bilinmeyen uygulamaları yükle” izni gerekebilir.
 
@@ -24,4 +24,4 @@ Bu APK, cihazlarda doğrudan kurulum ve test için debug imzalıdır; Google Pla
 - WebView zoom kontrolleri kapalıdır.
 - HTML viewport `maximum-scale=1` ve `user-scalable=no` kullanır.
 - Pinch, çift dokunma ve Ctrl/Meta zoom hareketleri engellenir.
-- Oyun içi dokunmatik hareket ve kamera sürükleme çalışmaya devam eder.
+- Oyun içi analog joystick, koşu ve kamera sürükleme çalışmaya devam eder; ekran döndüğünde WebView ve kamera yeniden boyutlanır.

@@ -36,7 +36,7 @@ const env = {...process.env}; if (fs.existsSync(sandboxLib)) env.LD_LIBRARY_PATH
   await page.getByRole('button',{name:/Silah modelleri/i}).click();
   await page.locator('.model-option').first().waitFor({timeout:10000});
   console.log('catalog',await page.locator('.model-option').count());
-  const zoom = await page.evaluate(() => ({scale:window.visualViewport?.scale,viewport:document.querySelector('meta[name=viewport]')?.content,touch:!!document.querySelector('.touch-dpad'),sword:window.ORTACAG_MODELS.world.scene.getObjectByName('procedural-weapon').position.toArray()}));
+  const zoom = await page.evaluate(() => ({scale:window.visualViewport?.scale,viewport:document.querySelector('meta[name=viewport]')?.content,touch:!!document.querySelector('.touch-joystick'),sword:window.ORTACAG_MODELS.world.scene.getObjectByName('procedural-weapon').position.toArray()}));
   console.log('zoom',JSON.stringify(zoom));
   await page.getByRole('textbox',{name:'Model ara'}).fill('Rough Axe');
   console.log('search',await page.locator('.model-option').count());
@@ -53,8 +53,10 @@ const env = {...process.env}; if (fs.existsSync(sandboxLib)) env.LD_LIBRARY_PATH
   console.log('equipped',JSON.stringify(equipped));
   const all = await page.evaluate(async () => { const {manifest} = await window.ORTACAG_MODELS.ready(); const ids = Object.keys(manifest.assets); const results = await Promise.allSettled(ids.map(id => window.ORTACAG_MODELS.getAsset(id))); const failed = results.flatMap((result, i) => result.status === 'rejected' ? [{id:ids[i],error:String(result.reason)}] : []); for (let i=0;i<ids.length;i++) { const entry=manifest.assets[ids[i]]; if (entry.kind!=='weapon'||results[i].status!=='fulfilled') continue; const normalized=window.ORTACAG_MODELS.normalizeWeapon(results[i].value,entry.category,'sword'); const box=new THREE.Box3().setFromObject(normalized); if (box.isEmpty() || !Number.isFinite(box.min.x) || !Number.isFinite(box.max.y)) failed.push({id:ids[i],error:'Invalid bounds'}); } return {count: ids.length, failed}; });
   console.log('all-assets',JSON.stringify(all));
+  const wildlife = await page.evaluate(() => ({animals:window.ORTACAG_MODELS.world.scene.userData.importedAnimals,pines:window.ORTACAG_MODELS.world.scene.userData.importedPines}));
+  console.log('wildlife',JSON.stringify(wildlife));
   const external = network.filter(url=>!url.startsWith(base) && !url.startsWith('data:') && !url.startsWith('blob:') && !url.startsWith('http://localhost:5174/'));
   console.log('errors',JSON.stringify(errors)); console.log('warnings',JSON.stringify(warnings.slice(0,18))); console.log('network',JSON.stringify(external));
   await browser.close();
-  if (errors.length || world.userData.modelFailures?.length || all.failed.length || external.length || equipped.saved?.sword !== 'weapon:rough-axe' || equipped.saved?.bow !== 'weapon:frost-bow-ignavus' || (mobile && (zoom.scale !== 1 || !zoom.touch))) process.exitCode = 1;
+  if (errors.length || world.userData.modelFailures?.length || all.failed.length || external.length || all.count !== 119 || wildlife.animals?.length !== 6 || !wildlife.pines || equipped.saved?.sword !== 'weapon:rough-axe' || equipped.saved?.bow !== 'weapon:frost-bow-ignavus' || (mobile && (zoom.scale !== 1 || !zoom.touch))) process.exitCode = 1;
 })().catch(error => { console.error(error); process.exit(1); });

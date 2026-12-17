@@ -1,6 +1,6 @@
 {
   "name": "ortacag-kingdom",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,14 +8,17 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test:models": "node tools/test-models.cjs",
+    "test:mobile": "node tools/test-mobile.cjs",
     "models:extract": "node tools/extract-models.cjs",
+    "models:new": "python tools/build-new-models.py",
     "models:pack": "node tools/build-model-pack.cjs",
     "models:embed": "node tools/embed-models.cjs",
     "android:debug": "cd android && ./gradlew assembleDebug"
   },
   "devDependencies": {
+    "assimpjs": "^0.0.10",
     "esbuild": "^0.25.12",
-    "fflate": "^0.8.2",
+    "fflate": "^0.8.4",
     "meshoptimizer": "^1.3.0",
     "node-unrar-js": "^2.0.2",
     "playwright-core": "^1.56.1",

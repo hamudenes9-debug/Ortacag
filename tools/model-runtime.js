@@ -111,6 +111,66 @@
     instances.count = placed; world.scene.add(instances); world.scene.userData.importedGrass = placed;
   }
 
+  function addAnimals(world, assets) {
+    const placements = [
+      ['rabbit', -5, 4, .65, 0], ['fawn', -15, -23, .30, 0], ['donkey', 12, -15, -.55, 0],
+      ['dog', 7, -18, .65, 0], ['ogre', -39, -53, .25, 0], ['dragon', 58, -50, -.25, 1.1]
+    ];
+    const animals = {};
+    for (const [id, x, z, rotation, lift] of placements) {
+      if (!assets[id]) continue;
+      const model = clone(assets[id]);
+      if (!model) continue;
+      mark(model, `imported-${id}`);
+      model.traverse(object => { if (!object.isMesh) return; object.castShadow = id === 'ogre' || id === 'dragon'; if (id === 'dragon') { const list = Array.isArray(object.material) ? object.material : [object.material]; const materials = list.map(material => { const copy = material.clone(); copy.emissive.set('#7a8056'); copy.emissiveMap = copy.map; copy.emissiveIntensity = .18; return copy; }); object.material = Array.isArray(object.material) ? materials : materials[0]; } });
+      model.rotation.y = rotation;
+      model.position.set(x, world.height(x, z) + lift + .04, z);
+      if (id === 'fawn') {
+        const deer = world.scene.getObjectByName('procedural-deer');
+        if (deer) { hideProcedural(deer); model.position.set(0, .04, 0); deer.add(model); }
+        else world.scene.add(model);
+      } else world.scene.add(model);
+      animals[id] = model;
+    }
+    world.scene.userData.importedAnimals = [...new Set([...(world.scene.userData.importedAnimals || []),...Object.keys(animals)])];
+    return animals;
+  }
+
+  function addForest(world, asset, quality) {
+    const positions = [[-13,7,0,.95],[14,8,1,.85],[-20,-8,2,.84],[16,-8,0,.78],[-28,-25,1,.9],[28,-8,2,.82],[43,-22,0,.88],[-48,-50,1,1.08],[-53,-61,0,1.03],[50,-78,2,.95],[-62,-78,1,1.18],[61,-39,2,.93]];
+    const count = quality === 'Düşük' ? 5 : quality === 'Orta' ? 7 : 10;
+    const variants = ['pine_01','pine_02','pine_03']; const dummy = new T.Object3D(); let placed = 0;
+    for (let variant = 0; variant < variants.length; variant++) {
+      const entries = positions.slice(0,count).filter((_, index) => index % 3 === variant);
+      for (const part of ['branches','foliage']) {
+        const source = asset.scene.getObjectByName(`${variants[variant]}_${part}`);
+        const mesh = source?.isMesh ? source : source?.children.find(child => child.isMesh);
+        if (!mesh || !entries.length) continue;
+        let material = mesh.material;
+        if (part === 'foliage') { material = material.clone(); material.emissive.set('#7e9b57'); material.emissiveMap = material.map; material.emissiveIntensity = .32; }
+        const instances = new T.InstancedMesh(mesh.geometry, material, entries.length);
+        instances.name = `imported-pine:${variants[variant]}:${part}`; instances.castShadow = false; instances.receiveShadow = part === 'branches'; instances.userData.importedModel = true;
+        entries.forEach(([x,z,,scale], index) => { dummy.position.set(x, world.height(x,z) + .025, z); dummy.rotation.set(0, (index * 1.7 + variant * .8), 0); dummy.scale.setScalar(scale); dummy.updateMatrix(); instances.setMatrixAt(index,dummy.matrix); });
+        instances.instanceMatrix.needsUpdate = true; world.scene.add(instances);
+      }
+      placed += entries.length;
+    }
+    const rockSource = asset.scene.getObjectByName('forest_rock'); const rockMesh = rockSource?.isMesh ? rockSource : rockSource?.children.find(child => child.isMesh);
+    if (rockMesh) {
+      const rocks = [[-9,8,.65],[-30,-27,.75],[-46,-50,.95],[-54,-63,.8],[46,-68,.7]];
+      const instances = new T.InstancedMesh(rockMesh.geometry,rockMesh.material,rocks.length); instances.name = 'imported-forest-rock'; instances.castShadow = false; instances.receiveShadow = true; instances.userData.importedModel = true;
+      rocks.forEach(([x,z,scale],index)=>{dummy.position.set(x,world.height(x,z)+.05,z);dummy.rotation.set(0,index*1.9,0);dummy.scale.setScalar(scale);dummy.updateMatrix();instances.setMatrixAt(index,dummy.matrix);}); instances.instanceMatrix.needsUpdate=true;world.scene.add(instances);
+    }
+    const groundSource = asset.scene.getObjectByName('forest_ground'); const groundMesh = groundSource?.isMesh ? groundSource : groundSource?.children.find(child => child.isMesh);
+    if (groundMesh) {
+      const ground = groundMesh.clone(); ground.name = 'imported-forest-ground'; ground.userData.importedModel = true; ground.castShadow = false; ground.receiveShadow = true; ground.geometry = groundMesh.geometry.clone(); ground.material = groundMesh.material.clone(); ground.material.transparent = true; ground.material.opacity = .35; ground.material.depthWrite = false;
+      const x = -46, z = -54; const p = ground.geometry.attributes.position;
+      for (let i=0;i<p.count;i++) p.setY(i,world.height(x+p.getX(i),z+p.getZ(i))-world.height(x,z)+.08);
+      p.needsUpdate=true; ground.geometry.computeVertexNormals(); ground.geometry.computeBoundingBox(); ground.geometry.computeBoundingSphere(); ground.position.set(x,world.height(x,z),z); world.scene.add(ground);
+    }
+    world.scene.userData.importedPines = placed;
+  }
+
   function normalizeWeapon(asset, category, slot) {
     const model = asset.scene.clone(true);
     if (model.children.length === 1 && model.children[0].position) model.children[0].position.set(0, 0, 0);
@@ -164,10 +224,11 @@
       if (sword) { sword.position.x = narrow ? .13 : .34; sword.position.y = narrow ? -.27 : -.36; }
       if (bow) { bow.position.x = narrow ? .10 : .36; bow.position.y = narrow ? -.22 : -.27; bow.scale.setScalar(narrow ? .45 : .6); }
     };
-    fitWeapons(); window.addEventListener('resize', fitWeapons);
+    fitWeapons(); window.addEventListener('resize', fitWeapons); window.addEventListener('orientationchange', fitWeapons); window.addEventListener('ortacag-resize', fitWeapons);
     const originalCleanup = world.cleanup;
-    world.cleanup = () => { if (activeWorld === world) activeWorld = null; window.removeEventListener('resize', fitWeapons); originalCleanup(); };
-    const tasks = [getAsset('houses').then(asset => { if (activeWorld === world) addHouses(world, asset); }), getAsset('castle').then(asset => { if (activeWorld === world) addCastle(world, asset); }), getAsset('grass').then(asset => { if (activeWorld === world) addGrass(world, asset, options.quality); }), setWeapon(world, 'sword', selection.sword), setWeapon(world, 'bow', selection.bow)];
+    world.cleanup = () => { if (activeWorld === world) activeWorld = null; window.removeEventListener('resize', fitWeapons); window.removeEventListener('orientationchange', fitWeapons); window.removeEventListener('ortacag-resize', fitWeapons); originalCleanup(); };
+    const animalIds = ['rabbit','fawn','donkey','dog','ogre','dragon'];
+    const tasks = [getAsset('houses').then(asset => { if (activeWorld === world) addHouses(world, asset); }), getAsset('castle').then(asset => { if (activeWorld === world) addCastle(world, asset); }), getAsset('grass').then(asset => { if (activeWorld === world) addGrass(world, asset, options.quality); }), getAsset('forest').then(asset => { if (activeWorld === world) addForest(world, asset, options.quality); }), ...animalIds.map(id => getAsset(id).then(asset => { if (activeWorld === world) addAnimals(world, {[id]:asset}); })), setWeapon(world, 'sword', selection.sword), setWeapon(world, 'bow', selection.bow)];
     world.modelsReady = Promise.allSettled(tasks).then(results => { world.scene.userData.modelFailures = results.filter(result => result.status === 'rejected').map(result => String(result.reason)); if (world.scene.userData.modelFailures.length) console.warn('Ortaçağ model yükleme:', world.scene.userData.modelFailures); document.documentElement.dataset.models = 'ready'; return results; });
     return world;
   }

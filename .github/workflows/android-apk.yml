@@ -46,19 +46,19 @@ jobs:
           cd android
           ./gradlew assembleDebug --stacktrace
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Ortacag-v1.2.0-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Ortacag-v1.3.0-debug.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ortacag-v1.2.0-debug
-          path: Ortacag-v1.2.0-debug.apk
+          name: Ortacag-v1.3.0-debug
+          path: Ortacag-v1.3.0-debug.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v1.2.0 >/dev/null 2>&1; then
-            gh release create v1.2.0 --target "$GITHUB_SHA" --title "Ortaçağ v1.2.0 — 3D modeller ve Android APK" --notes-file android/RELEASE_NOTES.md
+          if ! gh release view v1.3.0 >/dev/null 2>&1; then
+            gh release create v1.3.0 --target "$GITHUB_SHA" --title "Ortaçağ v1.3.0 — Mobil joystick ve yeni modeller" --notes-file android/RELEASE_NOTES.md
           fi
-          gh release upload v1.2.0 Ortacag-v1.2.0-debug.apk --clobber
+          gh release upload v1.3.0 Ortacag-v1.3.0-debug.apk --clobber

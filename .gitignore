@@ -9,3 +9,4 @@ android/**/build/
 android/app/src/main/assets/index.html
 *.apk
 google_drive/
+__pycache__/
